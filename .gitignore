@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### My Files ###
+src/main/java/com/anushka/Journal/controller/JournalEntryController.java
