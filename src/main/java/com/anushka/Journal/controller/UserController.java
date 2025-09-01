@@ -2,12 +2,15 @@ package com.anushka.Journal.controller;
 
 import com.anushka.Journal.entity.JournalEntry;
 import com.anushka.Journal.entity.Users;
+import com.anushka.Journal.repository.UserRepository;
 import com.anushka.Journal.service.JournalEntryService;
 import com.anushka.Journal.service.UserService;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -21,37 +24,27 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    @GetMapping
-    public List<Users> getAllUsers(){
-        return userService.getAll();
-    }
+    @Autowired
+    private UserRepository userRepository;
 
-//    @GetMapping("/id/{id}")
-//    public Optional<Users> getUserById(ObjectId id){
-//        return userService.findById(id);
-//    }
 
-    @PostMapping
-    public String createUser(@RequestBody Users user){
-        userService.saveEntry(user);
-        return "User saved successfully!";
-    }
-
-    @PutMapping("/{username}")
-    public ResponseEntity<?> updateUser(@RequestBody Users user, @PathVariable String username){
+    @PutMapping
+    public ResponseEntity<?> updateUser(@RequestBody Users user){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
         Users oldUser = userService.findByUsername(username);
-        if(oldUser != null){
-            oldUser.setUsername(user.getUsername());
-            oldUser.setPassword(user.getPassword());
-            userService.saveEntry(user);
-        }
+        oldUser.setUsername(user.getUsername());
+        oldUser.setPassword(user.getPassword());
+        userService.saveEntry(user);
+
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
 
-    @DeleteMapping("/id/{id}")
-    public String deleteUser(@PathVariable ObjectId id){
-        userService.deleteById(id);
-        return "User deleted Successfully!";
+    @DeleteMapping
+    public ResponseEntity<?> deleteUserById(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        userRepository.deleteByUsername(authentication.getName());
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 }
