@@ -20,7 +20,7 @@ public class PublicController {
 
     @PostMapping("/create-user")
     public String createUser(@RequestBody Users user){
-        userService.saveEntry(user);
+        userService.saveNewEntry(user);
         return "User saved successfully!";
     }
 }
